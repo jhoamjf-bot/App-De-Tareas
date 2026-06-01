@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskChibi — Dashboard</title>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <link rel="stylesheet" href="../css/chibi.css"/>
+  <link rel="stylesheet" href="../css/calendar.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body id="appBody">
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">📚</span>
+      <span class="logo-text">ChibiTask</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" href="#" onclick="showSection('home')"><span class="nav-icon">🏠</span><span>Inicio</span></a>
+      <a class="nav-item" href="#" onclick="showSection('tasks')"><span class="nav-icon">📋</span><span>Mis Tareas</span></a>
+      <a class="nav-item" href="#" onclick="showSection('calendar')"><span class="nav-icon">📅</span><span>Calendario</span></a>
+      <a class="nav-item" href="#" onclick="showSection('subjects')"><span class="nav-icon">🎓</span><span>Materias</span></a>
+      <a class="nav-item" href="#" onclick="showSection('profile')"><span class="nav-icon">👤</span><span>Perfil</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="btn-logout" onclick="logout()"><span>🚪</span> Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <header class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="sectionTitle">Inicio</div>
+      <div class="topbar-right">
+        <div class="notif-bell" onclick="toggleNotifPanel()">🔔<span class="notif-badge" id="notifBadge">0</span></div>
+        <div class="user-avatar-small" id="userAvatarSmall"></div>
+      </div>
+    </header>
+
+    <div class="notif-panel hidden" id="notifPanel">
+      <div class="notif-header">🔔 Notificaciones</div>
+      <div class="notif-list" id="notifList"></div>
+    </div>
+
+    <!-- INICIO -->
+    <section class="section active" id="secHome">
+      <div class="home-grid">
+        <div class="chibi-panel" id="chibiPanel">
+          <div class="chibi-speech" id="chibiSpeech">
+            <div class="speech-text" id="speechText">Cargando...</div>
+          </div>
+          <div class="chibi-wrapper" id="chibiWrapper">
+            <div class="chibi-container" id="chibiContainer">
+              <img src="../assets/chibi-base.jpg" alt="Chibi" id="chibiImg" class="chibi-img"/>
+              <div class="chibi-shadow"></div>
+            </div>
+          </div>
+          <div class="chibi-mood" id="chibiMood">😊 Normal</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card stat-purple"><div class="stat-number" id="statPending">0</div><div class="stat-label">Pendientes</div><div class="stat-icon">⏳</div></div>
+          <div class="stat-card stat-dark"><div class="stat-number" id="statUrgent">0</div><div class="stat-label">Urgentes</div><div class="stat-icon">🔥</div></div>
+          <div class="stat-card stat-done"><div class="stat-number" id="statDone">0</div><div class="stat-label">Completadas</div><div class="stat-icon">✅</div></div>
+          <div class="stat-card stat-subjects"><div class="stat-number" id="statSubjects">0</div><div class="stat-label">Materias</div><div class="stat-icon">📚</div></div>
+        </div>
+
+        <div class="upcoming-panel">
+          <div class="panel-header">
+            <h3>📌 Próximas entregas</h3>
+            <button class="btn-small" onclick="showSection('tasks'); openNewTaskModal()">+ Nueva tarea</button>
+          </div>
+          <div class="upcoming-list" id="upcomingList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAREAS -->
+    <section class="section" id="secTasks">
+      <div class="tasks-header">
+        <h2>📋 Mis Tareas</h2>
+        <button class="btn-primary" onclick="openNewTaskModal()">+ Nueva tarea</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="filterSubject" placeholder="🔍 Filtrar por materia..." list="subjectFilterList" oninput="renderTasks()" autocomplete="off"/><datalist id="subjectFilterList"></datalist>
+        <select id="filterStatus" onchange="renderTasks()">
+          <option value="">Todos los estados</option>
+          <option value="pending">Pendiente</option>
+          <option value="done">Completada</option>
+        </select>
+        <input type="text" id="searchTask" placeholder="🔍 Buscar tarea..." oninput="renderTasks()"/>
+      </div>
+      <div class="tasks-list" id="tasksList"></div>
+    </section>
+
+    <!-- CALENDARIO -->
+    <section class="section" id="secCalendar">
+      <h2>📅 Calendario de entregas</h2>
+      <div class="calendar-wrap">
+        <div class="cal-nav">
+          <button onclick="prevMonth()">‹</button>
+          <span id="calMonthYear"></span>
+          <button onclick="nextMonth()">›</button>
+        </div>
+        <div class="cal-weekdays">
+          <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="cal-events" id="calEvents"></div>
+    </section>
+
+    <!-- MATERIAS -->
+    <section class="section" id="secSubjects">
+      <div class="subjects-header">
+        <h2>🎓 Mis Materias</h2>
+        <button class="btn-primary" onclick="openSubjectModal()">+ Nueva materia</button>
+      </div>
+      <div class="subjects-grid" id="subjectsGrid"></div>
+    </section>
+
+    <!-- PERFIL -->
+    <section class="section" id="secProfile">
+      <div class="profile-card">
+        <h2>👤 Mi Perfil</h2>
+        <div class="profile-avatar-section">
+          <div class="profile-chibi-preview" id="profileChibiPreview">
+            <img id="profileChibiImg" src="../assets/chibi-base.jpg" alt="Mi Chibi"/>
+          </div>
+          <div class="profile-chibi-controls">
+            <h3>🎨 Personalizar Chibi</h3>
+            <p>Elige la imagen que usará tu chibi asistente</p>
+            <label class="btn-upload">📁 Subir imagen<input type="file" id="chibiUpload" accept="image/*" onchange="uploadChibiImage(event)" hidden/></label>
+            <button class="btn-secondary" onclick="resetChibiImage()">↩ Usar chibi base</button>
+          </div>
+        </div>
+        <div class="profile-form">
+          <div class="input-group"><span class="input-icon">👤</span><input type="text" id="profileName" placeholder="Tu nombre"/></div>
+          <div class="input-group"><span class="input-icon">✉️</span><input type="email" id="profileEmail" placeholder="Correo electrónico" readonly/></div>
+          <div class="theme-section">
+            <h3>🎨 Color de fondo</h3>
+            <div class="theme-colors">
+              <button class="theme-color" style="background:#1a0a2e" onclick="setBgTheme('#1a0a2e','#2d1b69')" title="Morado oscuro"></button>
+              <button class="theme-color" style="background:#0d0d0d" onclick="setBgTheme('#0d0d0d','#1a0a2e')" title="Negro"></button>
+              <button class="theme-color" style="background:#2d1b69" onclick="setBgTheme('#2d1b69','#4a2c8a')" title="Morado medio"></button>
+              <button class="theme-color" style="background:#1a0533" onclick="setBgTheme('#1a0533','#2d0f5e')" title="Violeta profundo"></button>
+              <button class="theme-color" style="background:#0a0a1a" onclick="setBgTheme('#0a0a1a','#150a30')" title="Azul noche"></button>
+              <button class="theme-color" style="background:#3d1a7a" onclick="setBgTheme('#3d1a7a','#5a2eb0')" title="Índigo brillante"></button>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="saveProfile()">💾 Guardar cambios</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL TAREA -->
+  <div class="modal-overlay hidden" id="modalTask">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTaskTitle">✨ Nueva Tarea</h3>
+        <button class="modal-close" onclick="closeModal('modalTask')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editTaskId"/>
+        <div class="input-group"><span class="input-icon">📝</span><input type="text" id="taskName" placeholder="Nombre de la tarea"/></div>
+        <div class="input-group"><span class="input-icon">📚</span><input type="text" id="taskSubject" placeholder="Nombre de la materia (ej: Matemáticas)" list="subjectSuggestions" autocomplete="off"/><datalist id="subjectSuggestions"></datalist></div>
+        <div class="input-group"><span class="input-icon">📅</span><input type="date" id="taskDeadline"/></div>
+        <div class="input-group"><span class="input-icon">🏷️</span>
+          <select id="taskPriority">
+            <option value="low">Baja prioridad</option>
+            <option value="medium" selected>Media prioridad</option>
+            <option value="high">Alta prioridad 🔥</option>
+          </select>
+        </div>
+        <div class="input-group"><span class="input-icon">📄</span><textarea id="taskDesc" placeholder="Descripción (opcional)" rows="3"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modalTask')">Cancelar</button>
+        <button class="btn-primary" onclick="saveTask()">💾 Guardar tarea</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MATERIA -->
+  <div class="modal-overlay hidden" id="modalSubject">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🎓 Nueva Materia</h3>
+        <button class="modal-close" onclick="closeModal('modalSubject')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editSubjectId"/>
+        <div class="input-group"><span class="input-icon">📚</span><input type="text" id="subjectName" placeholder="Nombre de la materia"/></div>
+        <div class="input-group"><span class="input-icon">🎨</span><div class="color-picker-row"><label>Color:</label><input type="color" id="subjectColor" value="#9b59b6"/></div></div>
+        <div class="input-group"><span class="input-icon">👩‍🏫</span><input type="text" id="subjectTeacher" placeholder="Profesor/a (opcional)"/></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modalSubject')">Cancelar</button>
+        <button class="btn-primary" onclick="saveSubject()">💾 Guardar materia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CELEBRACIÓN -->
+  <div class="modal-overlay hidden" id="modalCelebrate">
+    <div class="modal-card celebrate-card">
+      <div class="celebrate-chibi" id="celebrateChibi">
+        <img id="celebrateChibiImg" src="../assets/chibi-base.jpg" alt="Chibi celebrando"/>
+        <div class="celebrate-stars" id="celebrateStars"></div>
+      </div>
+      <div class="celebrate-text"><h2>🎉 ¡Felicidades!</h2><p id="celebrateMsg">¡Entregaste tu tarea!</p></div>
+      <button class="btn-primary" onclick="closeCelebrate()">¡Genial! 🌟</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/subjects.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/chibi.js"></script>
+  <script src="../js/calendar-view.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/profile.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script src="../js/particles.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+/* =============================================
+   CHIBI.CSS — Animaciones e interactividad del chibi
+   ============================================= */
+
+.chibi-panel {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+.chibi-panel::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at center, rgba(168, 85, 247, 0.06) 0%, transparent 60%);
+  animation: panelGlow 4s ease-in-out infinite;
+}
+@keyframes panelGlow {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%       { opacity: 1; transform: scale(1.05); }
+}
+
+/* ====== Burbuja de diálogo ====== */
+.chibi-speech {
+  position: relative;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(168, 85, 247, 0.2));
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  border-radius: 16px;
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  max-width: 100%;
+  animation: speechPop 0.4s var(--transition-bounce);
+}
+.chibi-speech::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: rgba(124, 58, 237, 0.4);
+}
+.speech-text {
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--purple-light);
+  text-align: center;
+  line-height: 1.4;
+}
+@keyframes speechPop {
+  from { transform: scale(0.8); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* ====== Contenedor del chibi ====== */
+.chibi-wrapper {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  margin-bottom: 12px;
+}
+.chibi-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.15s ease;
+  animation: chibiBob 2.5s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.chibi-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 50%;
+  border: 3px solid var(--purple-mid);
+  box-shadow:
+    0 0 20px rgba(168, 85, 247, 0.4),
+    0 0 60px rgba(168, 85, 247, 0.15),
+    inset 0 0 20px rgba(168, 85, 247, 0.1);
+  cursor: pointer;
+  transition: filter 0.3s ease, box-shadow 0.3s ease;
+}
+.chibi-img:hover {
+  box-shadow:
+    0 0 30px rgba(168, 85, 247, 0.7),
+    0 0 80px rgba(168, 85, 247, 0.3);
+}
+.chibi-shadow {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 12px;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.4) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: shadowScale 2.5s ease-in-out infinite;
+}
+
+@keyframes chibiBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%       { transform: translateY(-6px) rotate(1deg); }
+  75%       { transform: translateY(-3px) rotate(-1deg); }
+}
+@keyframes shadowScale {
+  0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.4; }
+  50%       { transform: translateX(-50%) scaleX(0.85); opacity: 0.25; }
+}
+
+/* ====== Estado del chibi ====== */
+.chibi-mood {
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ====== Expresiones del chibi (CSS filters) ====== */
+.chibi-img.mood-happy   { filter: brightness(1.1) saturate(1.2); }
+.chibi-img.mood-excited { filter: brightness(1.2) saturate(1.5) hue-rotate(-10deg); animation: chibiExcited 0.4s ease infinite alternate; }
+.chibi-img.mood-worried { filter: brightness(0.9) saturate(0.8); }
+.chibi-img.mood-urgent  { filter: brightness(1.0) saturate(1.3) hue-rotate(20deg); animation: chibiShake 0.3s ease infinite; }
+.chibi-img.mood-celebrate {
+  filter: brightness(1.2) saturate(1.3) drop-shadow(0 0 12px rgba(192, 132, 252, 0.9));
+  animation: celebrateGlow 0.6s ease infinite alternate !important;
+}
+@keyframes celebrateGlow {
+  from { box-shadow: 0 0 20px rgba(168,85,247,0.5), 0 0 40px rgba(168,85,247,0.2); border-color: var(--purple-mid); }
+  to   { box-shadow: 0 0 35px rgba(192,132,252,0.9), 0 0 70px rgba(168,85,247,0.4); border-color: var(--purple-light); }
+}
+
+@keyframes chibiExcited {
+  from { transform: rotate(-3deg) scale(1.02); }
+  to   { transform: rotate(3deg) scale(1.04); }
+}
+@keyframes chibiShake {
+  0%   { transform: translateX(0); }
+  25%  { transform: translateX(-3px); }
+  75%  { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+
+/* ====== Seguimiento del cursor ====== */
+.chibi-container.tracking { animation: none; }
+
+/* ====== Partículas del chibi ====== */
+.chibi-star {
+  position: absolute;
+  pointer-events: none;
+  font-size: 1rem;
+  animation: starFloat 1s ease forwards;
+}
+@keyframes starFloat {
+  from { transform: translateY(0) scale(1); opacity: 1; }
+  to   { transform: translateY(-60px) scale(0.5); opacity: 0; }
+}
+
+/* ====== Estrellas de celebración ====== */
+.celebrate-star {
+  position: absolute;
+  font-size: 1.2rem;
+  animation: celebrateStar 1.5s ease forwards;
+}
+@keyframes celebrateStar {
+  0%   { transform: translate(0, 0) scale(0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(360deg); opacity: 0; }
+}
