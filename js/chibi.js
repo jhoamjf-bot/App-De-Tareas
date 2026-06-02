@@ -218,37 +218,9 @@ function renderChibiSVG() {
         preserveAspectRatio="xMidYMax meet" opacity="0" style="pointer-events:none"/>
     </g>
 
-    <!-- CAPUCHA -->
+    <!-- Cuello / unión cuerpo-cabeza (sin capucha) -->
     <g id="chibHood">
-      <path class="c-suit" id="c-hoodMain"
-        d="M120 36 C60 36 28 70 28 110 C28 155 58 182 90 186 C90 178 82 170 76 158 C68 143 62 124 62 108 C62 80 88 56 120 56 C152 56 178 80 178 108 C178 124 172 143 164 158 C158 170 150 178 150 186 C182 182 212 155 212 110 C212 70 180 36 120 36Z"
-        fill="#1e1b4b" stroke="#0f0c2e" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M120 36 C60 36 28 70 28 110 C28 155 58 182 90 186 C90 178 82 170 76 158 C68 143 62 124 62 108 C62 80 88 56 120 56 C152 56 178 80 178 108 C178 124 172 143 164 158 C158 170 150 178 150 186 C182 182 212 155 212 110 C212 70 180 36 120 36Z"
-        fill="url(#hoodShade)" stroke="none" pointer-events="none"/>
-
-      <!-- orejas de gato -->
-      <path class="c-suit" id="c-earCatL"
-        d="M56 70 C50 54 42 38 48 26 C52 18 62 16 68 22 C74 28 74 42 72 56 C68 64 60 70 56 70Z"
-        fill="#1e1b4b" stroke="#0f0c2e" stroke-width="2.2" stroke-linejoin="round"/>
-      <path class="c-suit-light" id="c-earCatLi"
-        d="M58 66 C53 52 47 38 52 28 C55 22 63 20 67 26 C71 32 70 46 68 58 C65 64 60 68 58 66Z"
-        fill="#4338ca" stroke="none" opacity="0.85"/>
-      <path d="M62 60 C59 50 56 38 60 30 C62 25 67 24 70 28 C72 33 71 46 68 57"
-        stroke="#818cf8" stroke-width="1" fill="none" opacity="0.7"/>
-
-      <path class="c-suit" id="c-earCatR"
-        d="M184 70 C190 54 198 38 192 26 C188 18 178 16 172 22 C166 28 166 42 168 56 C172 64 180 70 184 70Z"
-        fill="#1e1b4b" stroke="#0f0c2e" stroke-width="2.2" stroke-linejoin="round"/>
-      <path class="c-suit-light" id="c-earCatRi"
-        d="M182 66 C187 52 193 38 188 28 C185 22 177 20 173 26 C169 32 170 46 172 58 C175 64 180 68 182 66Z"
-        fill="#4338ca" stroke="none" opacity="0.85"/>
-      <path d="M178 60 C181 50 184 38 180 30 C178 25 173 24 170 28 C168 33 169 46 172 57"
-        stroke="#818cf8" stroke-width="1" fill="none" opacity="0.7"/>
-
-      <!-- borde frontal capucha -->
-      <path class="c-suit" id="c-hoodBrim"
-        d="M90 186 C94 190 106 194 120 194 C134 194 146 190 150 186 C158 182 168 174 174 162 C180 150 182 136 180 122 C178 110 174 100 170 94 C166 88 162 86 160 90 C158 94 160 102 160 110 C160 122 156 138 148 150 C140 162 132 170 120 172 C108 170 100 162 92 150 C84 138 80 122 80 110 C80 102 82 94 80 90 C78 86 74 88 70 94 C66 100 62 110 60 122 C58 136 60 150 66 162 C72 174 82 182 90 186Z"
-        fill="#1e1b4b" stroke="#0f0c2e" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="120" cy="170" rx="26" ry="10" fill="#1e1b4b" id="c-neckJoin" stroke="#0f0c2e" stroke-width="1.5"/>
     </g>
 
     <!-- MEJILLAS Y OJOS (siempre encima) -->
@@ -292,7 +264,7 @@ function setChibiSuit(c) {
   const dark  = shadeHex(c, -40);
   const light = shadeHex(c, 55);
 
-  // ropa principal (capucha + cuerpo + brazos)
+  // ropa: cuerpo capa + brazos + cuello
   document.querySelectorAll('#chibiSvg .c-suit').forEach(el => {
     el.setAttribute('fill', c);
     if (el.getAttribute('stroke') && el.getAttribute('stroke') !== 'none') {
@@ -300,22 +272,19 @@ function setChibiSuit(c) {
     }
   });
 
-  // interior orejas de gato (más claro)
-  document.querySelectorAll('#chibiSvg .c-suit-light').forEach(el => {
-    el.setAttribute('fill', light);
-  });
-
-  // dobladillo inferior
+  // dobladillo inferior más claro
   const rim = document.getElementById('c-capeRim');
   if (rim) {
     rim.setAttribute('fill', light);
     rim.setAttribute('stroke', shadeHex(light, -20));
   }
 
-  // líneas de detalle internas de las orejas
-  document.querySelectorAll('#chibHood path[stroke="#818cf8"]').forEach(p => {
-    p.setAttribute('stroke', shadeHex(light, 30));
-  });
+  // cuello unión
+  const neck = document.getElementById('c-neckJoin');
+  if (neck) {
+    neck.setAttribute('fill', c);
+    neck.setAttribute('stroke', dark);
+  }
 }
 
 function setChibiEye(c) {
