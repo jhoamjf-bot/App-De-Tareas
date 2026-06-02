@@ -1,5 +1,6 @@
 /* =============================================
    AUTH.JS — Login, registro y sesión
+   Rutas corregidas para estructura en raíz (GitHub Pages)
    ============================================= */
 
 function switchTab(tab) {
@@ -7,13 +8,8 @@ function switchTab(tab) {
   document.getElementById('formRegister').classList.toggle('active', tab === 'register');
   document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
   document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
-
   const bubble = document.getElementById('chibiBubble');
-  if (tab === 'login') {
-    bubble.textContent = '¡Hola! Inicia sesión 👋';
-  } else {
-    bubble.textContent = '¡Crea tu cuenta! ✨';
-  }
+  if (bubble) bubble.textContent = tab === 'login' ? '¡Hola! Inicia sesión 👋' : '¡Crea tu cuenta! ✨';
 }
 
 function handleRegister(e) {
@@ -29,9 +25,9 @@ function handleRegister(e) {
   const user = { name, email, password: pass, createdAt: new Date().toISOString() };
   Storage.addUser(user);
   Storage.setCurrentUser(user);
-
   showToast('¡Cuenta creada! 🎉', 'success');
-  document.getElementById('chibiBubble').textContent = `¡Bienvenid@, ${name}! 🌟`;
+  const bubble = document.getElementById('chibiBubble');
+  if (bubble) bubble.textContent = `¡Bienvenid@, ${name}! 🌟`;
   setTimeout(() => goToDashboard(), 1200);
 }
 
@@ -41,42 +37,39 @@ function handleLogin(e) {
   const pass  = document.getElementById('loginPass').value;
 
   if (!email || !pass) return showToast('Completa todos los campos', 'error');
-
   const user = Storage.findUser(email);
-  if (!user || user.password !== pass) {
-    return showToast('Correo o contraseña incorrectos', 'error');
-  }
+  if (!user || user.password !== pass) return showToast('Correo o contraseña incorrectos', 'error');
 
   Storage.setCurrentUser(user);
   showToast(`¡Bienvenid@, ${user.name}! ✨`, 'success');
-  document.getElementById('chibiBubble').textContent = `¡Hola, ${user.name}! 💜`;
+  const bubble = document.getElementById('chibiBubble');
+  if (bubble) bubble.textContent = `¡Hola, ${user.name}! 💜`;
   setTimeout(() => goToDashboard(), 1000);
 }
 
 function goToDashboard() {
-  // Detectar ruta base automáticamente — funciona con Live Server, doble clic o cualquier servidor
-  const path = window.location.pathname;
-  const base = path.substring(0, path.lastIndexOf('/') + 1);
-  window.location.href = base + 'pages/dashboard.html';
+  // Detectar base del sitio automáticamente
+  // Funciona tanto en localhost como en jhoamjf-bot.github.io/App-De-Tareas/
+  const origin = window.location.origin;
+  const path   = window.location.pathname;
+  // Obtener la carpeta base (todo antes del último segmento)
+  const base   = path.substring(0, path.lastIndexOf('/') + 1);
+  window.location.href = base + 'dashboard.html';
 }
 
 function logout() {
   Storage.clearSession();
-  // Volver al index desde pages/
-  const path = window.location.pathname;
-  const base = path.substring(0, path.lastIndexOf('/pages/') + 1);
+  const origin = window.location.origin;
+  const path   = window.location.pathname;
+  const base   = path.substring(0, path.lastIndexOf('/') + 1);
   window.location.href = base + 'index.html';
 }
 
-// Redirigir si ya hay sesión activa
+// Redirigir si ya hay sesión activa al cargar index
 window.addEventListener('DOMContentLoaded', () => {
   const user = Storage.getCurrentUser();
-  if (user) {
-    const path = window.location.pathname;
-    // Solo redirigir si estamos en index, no en dashboard
-    if (!path.includes('dashboard')) {
-      goToDashboard();
-    }
+  if (user && !window.location.pathname.includes('dashboard')) {
+    goToDashboard();
   }
 });
 
