@@ -728,3 +728,40 @@
 .subject-next strong {
   font-weight: 800;
 }
+
+/* ====== Personalización del chibi en perfil ====== */
+.profile-chibi-customize {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 20px;
+}
+.chibi-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.chibi-custom-row label {
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  min-width: 70px;
+  flex-shrink: 0;
+}
+.c-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  border: 2px solid transparent;
+  flex-shrink: 0;
+}
+.c-dot:hover {
+  transform: scale(1.35);
+  box-shadow: 0 0 8px rgba(168,85,247,0.7);
+}

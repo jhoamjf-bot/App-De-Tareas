@@ -2,42 +2,32 @@
    DASHBOARD.JS — Inicialización y navegación principal
    ============================================= */
 
-// ===== INICIALIZACIÓN =====
 window.addEventListener('DOMContentLoaded', () => {
   const user = Storage.getCurrentUser();
   if (!user) {
-    window.location.href = '../index.html';
+    // Redirigir al login detectando la ruta base
+    const path = window.location.pathname;
+    const base = path.substring(0, path.lastIndexOf('/pages/') + 1);
+    window.location.href = base + 'index.html';
     return;
   }
 
-  // Avatar inicial
   updateUserAvatar();
-
-  // Cargar preferencias (tema, chibi)
   loadProfile();
-
-  // Inicializar chibi
   initChibi();
-
-  // Renderizar datos
   renderTasks();
   renderSubjects();
   renderUpcoming();
   updateStats();
   renderCalendar();
   populateFilterSubject();
-
-  // Sistema de notificaciones
   requestNotifPermission();
   startNotifChecker();
-
-  // Generar partículas de fondo
   generateParticles('bgParticles');
 });
 
-// ===== NAVEGACIÓN DE SECCIONES =====
+// ===== NAVEGACIÓN =====
 function showSection(name) {
-  // Quitar clase active de todas las secciones
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
 
@@ -49,11 +39,11 @@ function showSection(name) {
     profile:  'secProfile',
   };
   const titleMap = {
-    home:     'Inicio',
-    tasks:    'Mis Tareas',
-    calendar: 'Calendario',
-    subjects: 'Materias',
-    profile:  'Mi Perfil',
+    home:     '🏠 Inicio',
+    tasks:    '📋 Mis Tareas',
+    calendar: '📅 Calendario',
+    subjects: '🎓 Materias',
+    profile:  '👤 Mi Perfil',
   };
 
   const sec = document.getElementById(sectionMap[name]);
@@ -62,27 +52,18 @@ function showSection(name) {
   const titleEl = document.getElementById('sectionTitle');
   if (titleEl) titleEl.textContent = titleMap[name] || 'Inicio';
 
-  // Marcar nav activo
   document.querySelectorAll('.nav-item').forEach(n => {
     if (n.getAttribute('onclick')?.includes(`'${name}'`)) {
       n.classList.add('active');
     }
   });
 
-  // Acciones específicas por sección
-  if (name === 'tasks') {
-    populateFilterSubject();
-    renderTasks();
-  }
+  if (name === 'tasks')    { populateFilterSubject(); renderTasks(); }
   if (name === 'subjects') renderSubjects();
   if (name === 'calendar') renderCalendar();
   if (name === 'profile')  loadProfile();
-  if (name === 'home') {
-    renderUpcoming();
-    updateStats();
-  }
+  if (name === 'home')     { renderUpcoming(); updateStats(); }
 
-  // Cerrar sidebar en móvil
   if (window.innerWidth <= 768) {
     document.getElementById('sidebar')?.classList.remove('open');
   }
@@ -103,14 +84,12 @@ function closeModal(id) {
   if (el) el.classList.add('hidden');
 }
 
-// Cerrar modal al hacer click fuera
 document.addEventListener('click', (e) => {
   document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(modal => {
     if (e.target === modal) modal.classList.add('hidden');
   });
 });
 
-// Tecla ESC cierra modales
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => m.classList.add('hidden'));
@@ -118,7 +97,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// ===== TOAST GLOBAL =====
+// ===== TOAST =====
 function showToast(msg, type = 'info') {
   const t = document.getElementById('toast');
   if (!t) return;
@@ -131,6 +110,8 @@ function showToast(msg, type = 'info') {
 function logout() {
   if (confirm('¿Cerrar sesión?')) {
     Storage.clearSession();
-    window.location.href = '../index.html';
+    const path = window.location.pathname;
+    const base = path.substring(0, path.lastIndexOf('/pages/') + 1);
+    window.location.href = base + 'index.html';
   }
 }

@@ -17,7 +17,7 @@
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <span class="logo-icon">📚</span>
-      <span class="logo-text">ChibiTask</span>
+      <span class="logo-text">TaskChibi</span>
     </div>
     <nav class="sidebar-nav">
       <a class="nav-item active" href="#" onclick="showSection('home')"><span class="nav-icon">🏠</span><span>Inicio</span></a>
@@ -54,9 +54,8 @@
             <div class="speech-text" id="speechText">Cargando...</div>
           </div>
           <div class="chibi-wrapper" id="chibiWrapper">
-            <div class="chibi-container" id="chibiContainer">
-              <img src="../assets/chibi-base.jpg" alt="Chibi" id="chibiImg" class="chibi-img"/>
-              <div class="chibi-shadow"></div>
+            <div id="chibiSceneWrap" style="position:relative">
+              <div id="chibiContainer"></div>
             </div>
           </div>
           <div class="chibi-mood" id="chibiMood">😊 Normal</div>
@@ -127,15 +126,66 @@
     <section class="section" id="secProfile">
       <div class="profile-card">
         <h2>👤 Mi Perfil</h2>
-        <div class="profile-avatar-section">
-          <div class="profile-chibi-preview" id="profileChibiPreview">
-            <img id="profileChibiImg" src="../assets/chibi-base.jpg" alt="Mi Chibi"/>
+        <div class="profile-chibi-customize">
+          <h3 style="font-family:var(--font-main);font-size:1rem;font-weight:800;color:var(--purple-light);margin-bottom:16px">🎨 Personalizar Chibi</h3>
+
+          <!-- Pelo -->
+          <div class="chibi-custom-row">
+            <label>💇 Pelo</label>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <input type="color" value="#2d1b4e" style="width:28px;height:28px;border-radius:50%;cursor:pointer;border:none;padding:0"
+                oninput="applyAndSaveHair(this.value)"/>
+              <button class="btn-small" onclick="document.getElementById('hairPngUpload').click()">🖼 Subir PNG</button>
+              <button class="btn-small" onclick="resetChibiHairPng()">↩ Quitar</button>
+              <input type="file" id="hairPngUpload" accept="image/*" hidden onchange="uploadChibiHairPng(event)"/>
+            </div>
           </div>
-          <div class="profile-chibi-controls">
-            <h3>🎨 Personalizar Chibi</h3>
-            <p>Elige la imagen que usará tu chibi asistente</p>
-            <label class="btn-upload">📁 Subir imagen<input type="file" id="chibiUpload" accept="image/*" onchange="uploadChibiImage(event)" hidden/></label>
-            <button class="btn-secondary" onclick="resetChibiImage()">↩ Usar chibi base</button>
+
+          <!-- Ojos -->
+          <div class="chibi-custom-row">
+            <label>👀 Ojos</label>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <input type="color" value="#3730a3" style="width:28px;height:28px;border-radius:50%;cursor:pointer;border:none;padding:0"
+                oninput="applyAndSaveEye(this.value)"/>
+              <div class="c-dot" style="background:#3730a3" onclick="applyAndSaveEye('#3730a3')"></div>
+              <div class="c-dot" style="background:#0c4a6e" onclick="applyAndSaveEye('#0c4a6e')"></div>
+              <div class="c-dot" style="background:#14532d" onclick="applyAndSaveEye('#14532d')"></div>
+              <div class="c-dot" style="background:#7f1d1d" onclick="applyAndSaveEye('#7f1d1d')"></div>
+              <div class="c-dot" style="background:#78350f" onclick="applyAndSaveEye('#78350f')"></div>
+              <div class="c-dot" style="background:#831843" onclick="applyAndSaveEye('#831843')"></div>
+            </div>
+          </div>
+
+          <!-- Piel -->
+          <div class="chibi-custom-row">
+            <label>🎭 Piel</label>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <input type="color" value="#f5d6c8" style="width:28px;height:28px;border-radius:50%;cursor:pointer;border:1px solid #ccc;padding:0"
+                oninput="applyAndSaveSkin(this.value)"/>
+              <div class="c-dot" style="background:#f5d6c8;border:1px solid #ccc" onclick="applyAndSaveSkin('#f5d6c8')"></div>
+              <div class="c-dot" style="background:#f0c0a0" onclick="applyAndSaveSkin('#f0c0a0')"></div>
+              <div class="c-dot" style="background:#d4956a" onclick="applyAndSaveSkin('#d4956a')"></div>
+              <div class="c-dot" style="background:#a0623a" onclick="applyAndSaveSkin('#a0623a')"></div>
+              <div class="c-dot" style="background:#5c3317" onclick="applyAndSaveSkin('#5c3317')"></div>
+              <div class="c-dot" style="background:#fce4ec;border:1px solid #ccc" onclick="applyAndSaveSkin('#fce4ec')"></div>
+            </div>
+          </div>
+
+          <!-- Traje -->
+          <div class="chibi-custom-row">
+            <label>🧥 Traje</label>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <input type="color" value="#1e1b4b" style="width:28px;height:28px;border-radius:50%;cursor:pointer;border:none;padding:0"
+                oninput="applyAndSaveSuit(this.value)"/>
+              <div class="c-dot" style="background:#1e1b4b" onclick="applyAndSaveSuit('#1e1b4b')"></div>
+              <div class="c-dot" style="background:#0e7490" onclick="applyAndSaveSuit('#0e7490')"></div>
+              <div class="c-dot" style="background:#7f1d1d" onclick="applyAndSaveSuit('#7f1d1d')"></div>
+              <div class="c-dot" style="background:#14532d" onclick="applyAndSaveSuit('#14532d')"></div>
+              <div class="c-dot" style="background:#111827" onclick="applyAndSaveSuit('#111827')"></div>
+              <div class="c-dot" style="background:#db2777" onclick="applyAndSaveSuit('#db2777')"></div>
+              <div class="c-dot" style="background:#78350f" onclick="applyAndSaveSuit('#78350f')"></div>
+              <div class="c-dot" style="background:#1e3a8a" onclick="applyAndSaveSuit('#1e3a8a')"></div>
+            </div>
           </div>
         </div>
         <div class="profile-form">
